@@ -1018,5 +1018,156 @@ function metaLoginCallback(code){
  console.log('Meta authorization code received. Send it to your secure backend.',code);
 }
 </script>
+  
+<!-- Instagram Pro Close Friends -->
+<style>
+#closeFriendsPanel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #fff;
+  color: #222;
+  padding: 24px 18px;
+  font-family: Arial, sans-serif;
+  overflow-y: auto;
+}
+#closeFriendsPanel .cf-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+#closeFriendsPanel .cf-input {
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+#closeFriendsPanel .cf-button {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #16834a;
+  color: white;
+  font-weight: bold;
+  margin: 5px 4px 5px 0;
+}
+#closeFriendsPanel li {
+  margin: 12px 0;
+}
+</style>
+
+<div id="closeFriendsPanel">
+  <div class="cf-title">💚 Close Friends</div>
+  <p>Choose the people you want on your Close Friends list.</p>
+
+  <input
+    id="cfUsername"
+    class="cf-input"
+    type="text"
+    placeholder="Enter username"
+  >
+
+  <button class="cf-button" onclick="addCloseFriend()">
+    + Add friend
+  </button>
+
+  <ul id="cfFriendsList"></ul>
+
+  <button class="cf-button" onclick="closeCloseFriends()">
+    Done
+  </button>
+</div>
+
+<script>
+(function () {
+  const storageKey = "instagramProCloseFriendsList";
+  let closeFriends = [];
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(storageKey) || "[]"
+    );
+    if (Array.isArray(saved)) closeFriends = saved;
+  } catch (error) {
+    closeFriends = [];
+  }
+
+  window.openCloseFriends = function () {
+    renderCloseFriends();
+    document.getElementById("closeFriendsPanel").style.display = "block";
+  };
+
+  window.closeCloseFriends = function () {
+    document.getElementById("closeFriendsPanel").style.display = "none";
+  };
+
+  window.addCloseFriend = function () {
+    const input = document.getElementById("cfUsername");
+    const username = input.value.trim().replace(/^@/, "");
+
+    if (!username) {
+      alert("Please enter a username.");
+      return;
+    }
+
+    if (closeFriends.some(
+      name => name.toLowerCase() === username.toLowerCase()
+    )) {
+      alert("This username is already on your list.");
+      return;
+    }
+
+    closeFriends.push(username);
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(closeFriends));
+    } catch (error) {
+      closeFriends.pop();
+      alert("Could not save. Please check your device storage.");
+      return;
+    }
+
+    input.value = "";
+    renderCloseFriends();
+  };
+
+  window.removeCloseFriend = function (username) {
+    closeFriends = closeFriends.filter(name => name !== username);
+    localStorage.setItem(storageKey, JSON.stringify(closeFriends));
+    renderCloseFriends();
+  };
+
+  window.renderCloseFriends = function () {
+    const list = document.getElementById("cfFriendsList");
+    list.replaceChildren();
+
+    if (closeFriends.length === 0) {
+      const empty = document.createElement("li");
+      empty.textContent = "Your list is empty.";
+      list.appendChild(empty);
+      return;
+    }
+
+    closeFriends.forEach(username => {
+      const item = document.createElement("li");
+      item.textContent = "@" + username + " ";
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "cf-button";
+      removeButton.textContent = "Remove";
+      removeButton.onclick = function () {
+        removeCloseFriend(username);
+      };
+
+      item.appendChild(removeButton);
+      list.appendChild(item);
+    });
+  };
+})();
+  </script>
+  
 </body>
 </html>
