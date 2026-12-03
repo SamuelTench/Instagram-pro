@@ -693,6 +693,29 @@ function startActualLive(){
   liveTimer=setInterval(()=>{const sec=Math.floor((Date.now()-liveStartedAt)/1000),m=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');document.getElementById('liveCameraStatus').textContent='🔴 LIVE — '+m+':'+ss},1000);
   showToast('You are live 🔴');
 }
+  let liveLikes = 0;
+
+function sendLiveLike(){
+  liveLikes++;
+  document.getElementById('liveLikeCount').textContent =
+    '❤️ ' + liveLikes + ' likes';
+}
+
+function sendLiveComment(){
+  const input = document.getElementById('liveCommentInput');
+  const comments = document.getElementById('liveComments');
+  const message = input.value.trim();
+
+  if(!message) return;
+
+  const comment = document.createElement('div');
+  comment.style.marginBottom = '7px';
+  comment.textContent = 'You: ' + message;
+
+  comments.appendChild(comment);
+  comments.scrollTop = comments.scrollHeight;
+  input.value = '';
+  }
 function endActualLive(){
   const elapsed=liveStartedAt?Math.floor((Date.now()-liveStartedAt)/1000):0;
   stopLiveCamera();
