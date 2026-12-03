@@ -445,7 +445,7 @@ async function syncCurrentUserFromSupabase(){if(!window.supabaseClient)initBacke
       <button onclick="openNativeCreatorCamera()" style="padding:16px;border:0;border-radius:16px;font-weight:800;font-size:16px">📷 Camera</button>
       <button onclick="openNativeCreatorGallery()" style="padding:16px;border:0;border-radius:16px;font-weight:800;font-size:16px">🖼️ Gallery</button>
     </div>
-    <div id="liveCameraPanel" style="display:none;width:100%;max-width:420px;position:relative">
+    <div id="liveCameraPanel" style="display:none;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;background:#000;z-index:99999;overflow:hidden;">
       <video id="liveCameraVideo" autoplay muted playsinline style="width:100%;height:52vh;min-height:360px;object-fit:cover;border-radius:20px;background:#000"></video>
       <div style="position:absolute;top:12px;left:12px;background:#e53935;color:#fff;padding:7px 11px;border-radius:16px;font-weight:800">● LIVE PREVIEW</div>
       <div id="liveCameraStatus" style="text-align:center;margin:10px 0;opacity:.85">Requesting camera and microphone…</div>
