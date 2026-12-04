@@ -838,7 +838,47 @@ function renderOwnerDashboard(){
  const ov=document.getElementById('ownerOverview'); if(ov)ov.innerHTML=`<p>👀 Estimated views: <b>${views}</b></p><p>📩 Message requests: <b>${reqs.length}</b></p><p>🔔 Notifications: <b>${notifs.length}</b></p><p>💬 Conversations: <b>${chats.length}</b></p><p>📸 Stories: <b>${(db.stories||[]).length}</b></p>`;
  const u=document.getElementById('ownerUsers'); if(u)u.innerHTML=users.map(name=>`<div class="listRow"><span>👤 <b>${esc(name)}</b></span><span class="muted">${name===db.profile.name?'Owner':'User'}</span></div>`).join('');
  const m=document.getElementById('ownerMaintenance'); if(m)m.textContent=db.owner?.maintenance?'⚠️ Maintenance mode is ON':'Maintenance mode is OFF';
+    loadOwnerEarnings();
 }
+  async function loadOwnerEarnings(){
+  const stats=document.getElementById('ownerStats');
+  if(!stats || !window.supabaseClient) return;
+
+  try{
+    const {data,error}=await window.supabaseClient
+      .from('owner_earnings_summary')
+      .select('*')
+      .single();
+
+    if(error) throw error;
+    if(!data) return;
+
+    const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    });
+
+    stats.innerHTML=`
+      <div class="card">
+        <h3>Platform Revenue</h3>
+        <h2>${money(data.total_platform_revenue_kes)}</h2>
+      </div>
+      <div class="card">
+        <h3>Creator Earnings</h3>
+        <h2>${money(data.total_creator_earnings_kes)}</h2>
+      </div>
+      <div class="card">
+        <h3>Total Payments</h3>
+        <h2>${money(data.total_payments_kes)}</h2>
+      </div>
+      <div class="card">
+        <h3>Pending Withdrawals</h3>
+        <h2>${money(data.pending_withdrawals_kes)}</h2>
+      </div>`;
+  }catch(error){
+    console.error('Owner earnings error:',error);
+  }
+  }
 function ownerAnnouncement(){const t=prompt('Owner announcement:');if(t&&t.trim()){db.owner=db.owner||{};db.owner.announcement=t.trim();addNotification('announcement','Owner',t.trim(),'social','📢');saveDB();renderOwnerDashboard();showToast('Announcement created 📢')}}
 function ownerToggleMaintenance(){db.owner=db.owner||{};db.owner.maintenance=!db.owner.maintenance;saveDB();renderOwnerDashboard();showToast(db.owner.maintenance?'Maintenance mode ON':'Maintenance mode OFF')}
 function ownerResetDemo(){if(confirm('Reset demo posts, messages and activity? Your profile/settings may remain.')){db.posts=structuredClone(defaults.posts);db.reels=structuredClone(defaults.reels);db.stories=structuredClone(defaults.stories);db.chats=structuredClone(defaults.chats);db.notifications=structuredClone(defaults.notifications);db.messageRequests=structuredClone(defaults.messageRequests||[]);saveDB();renderOwnerDashboard();showToast('Demo data reset')}}
